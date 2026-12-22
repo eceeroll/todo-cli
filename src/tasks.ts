@@ -102,7 +102,7 @@ export function markDone(tasks: Task[], id: number): { tasks: Task[], task: Task
 export function formatTasks(tasks: Task[]): string {
     if (tasks.length === 0) return "No tasks yet.";
 
-    let result: string[] = [];
+    const result: string[] = [];
 
     for (const task of tasks) {
         const line = `${task.id}. [${task.done ? "x" : " "}] ${task.title}`;
@@ -121,14 +121,14 @@ export function formatTasks(tasks: Task[]): string {
 // console.log(isTaskList([]), isTaskList([{ id: 1 }]), isTaskList({ a: 1 }));
 // // true false false
 //
-const first = addTask([], "Buy milk");
-const second = addTask(first.tasks, "  Call Ayşe  ");
+// const first = addTask([], "Buy milk");
+// const second = addTask(first.tasks, "  Call Ayşe  ");
 // console.log(first.task, second.task);
 // // { id: 1, title: 'Buy milk', done: false } { id: 2, title: 'Call Ayşe', done: false }
 // console.log(first.tasks.length, addTask([{ id: 5, title: "x", done: false }], "y").task.id);
 // // 1 6
 // //
-const finished = markDone(second.tasks, 1);
+// const finished = markDone(second.tasks, 1);
 // console.log(finished.task, second.tasks[0]?.done);
 // // { id: 1, title: 'Buy milk', done: true } false
 // try {

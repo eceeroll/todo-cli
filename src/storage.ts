@@ -90,14 +90,14 @@ export async function saveTasks(filePath: string, tasks: Task[]): Promise<void> 
 //   echo '{"a": 1}' > tasks.json       -> TaskFileError: tasks.json has an unexpected format
 //   echo '[]' > tasks.json             -> []
 //
-async function check(): Promise<void> {
-    const file = path.join(process.cwd(), "tasks.json");
-    try {
-        console.log(await loadTasks(file));
-        await saveTasks(file, [{ id: 1, title: "Buy milk", done: false }]);
-        console.log(await loadTasks(file));
-    } catch (error: unknown) {
-        if (error instanceof Error) console.log(`${error.name}: ${error.message}`);
-    }
-}
+// async function check(): Promise<void> {
+//     const file = path.join(process.cwd(), "tasks.json");
+//     try {
+//         console.log(await loadTasks(file));
+//         await saveTasks(file, [{ id: 1, title: "Buy milk", done: false }]);
+//         console.log(await loadTasks(file));
+//     } catch (error: unknown) {
+//         if (error instanceof Error) console.log(`${error.name}: ${error.message}`);
+//     }
+// }
 // check();
