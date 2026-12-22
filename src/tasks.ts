@@ -10,7 +10,6 @@
 
 import { TaskNotFoundError } from "./errors";
 
-
 // ---------- 1. Task, isTask, isTaskList ----------
 // Task: id (number), title (string), done (boolean)
 //
@@ -22,31 +21,27 @@ import { TaskNotFoundError } from "./errors";
 //   true only for an array in which every item is a Task.
 
 export type Task = {
-    id: number,
-    title: string,
-    done: boolean
-}
+  id: number;
+  title: string;
+  done: boolean;
+};
 
 export function isTask(value: unknown): value is Task {
-    return (
-        typeof value === "object" &&
-        value !== null &&
-        "id" in value &&
-        typeof value.id === "number" &&
-        "title" in value &&
-        typeof value.title === "string" &&
-        "done" in value &&
-        typeof value.done === "boolean"
-    )
-};
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "number" &&
+    "title" in value &&
+    typeof value.title === "string" &&
+    "done" in value &&
+    typeof value.done === "boolean"
+  );
+}
 
 export function isTaskList(value: unknown): value is Task[] {
-    return (
-        Array.isArray(value) &&
-        value.every((item) => isTask(item))
-    )
-};
-
+  return Array.isArray(value) && value.every((item) => isTask(item));
+}
 
 // ---------- 2. addTask ----------
 // addTask(tasks, title): { tasks: Task[]; task: Task }
@@ -56,20 +51,22 @@ export function isTaskList(value: unknown): value is Task[] {
 // - done: false
 // The title is already checked by the caller, do not validate it here.
 
-export function addTask(tasks: Task[], title: string): { tasks: Task[], task: Task } {
+export function addTask(
+  tasks: Task[],
+  title: string,
+): { tasks: Task[]; task: Task } {
+  // find the highest existing id
+  const highestId = Math.max(...tasks.map((task) => task.id), 0);
 
-    // find the highest existing id
-    const highestId = Math.max(...tasks.map(task => task.id), 0);
+  const newTask: Task = {
+    id: highestId + 1,
+    title: title.trim(),
+    done: false,
+  };
 
-    const newTask: Task = {
-        id: highestId + 1,
-        title: title.trim(),
-        done: false
-    };
+  const newTaskList = [...tasks, newTask];
 
-    const newTaskList = [...tasks, newTask];
-
-    return { tasks: newTaskList, task: newTask };
+  return { tasks: newTaskList, task: newTask };
 }
 
 // ---------- 3. markDone ----------
@@ -78,19 +75,24 @@ export function addTask(tasks: Task[], title: string): { tasks: Task[], task: Ta
 // Throws TaskNotFoundError(id) if there is no such task.
 // The old list and the old task object are not changed.
 
-export function markDone(tasks: Task[], id: number): { tasks: Task[], task: Task } {
-    const task = tasks.find((task) => task.id === id);
+export function markDone(
+  tasks: Task[],
+  id: number,
+): { tasks: Task[]; task: Task } {
+  const task = tasks.find((task) => task.id === id);
 
-    if (!task) throw new TaskNotFoundError(id);
+  if (!task) throw new TaskNotFoundError(id);
 
-    const updatedTask: Task = {
-        ...task,
-        done: true
-    };
+  const updatedTask: Task = {
+    ...task,
+    done: true,
+  };
 
-    const updatedTaskList = tasks.map((task) => task.id === id ? updatedTask : task);
+  const updatedTaskList = tasks.map((task) =>
+    task.id === id ? updatedTask : task,
+  );
 
-    return { tasks: updatedTaskList, task: updatedTask };
+  return { tasks: updatedTaskList, task: updatedTask };
 }
 
 // ---------- 4. formatTasks ----------
@@ -100,16 +102,16 @@ export function markDone(tasks: Task[], id: number): { tasks: Task[], task: Task
 // An empty list gives "No tasks yet."
 
 export function formatTasks(tasks: Task[]): string {
-    if (tasks.length === 0) return "No tasks yet.";
+  if (tasks.length === 0) return "No tasks yet.";
 
-    const result: string[] = [];
+  const result: string[] = [];
 
-    for (const task of tasks) {
-        const line = `${task.id}. [${task.done ? "x" : " "}] ${task.title}`;
-        result.push(line);
-    }
+  for (const task of tasks) {
+    const line = `${task.id}. [${task.done ? "x" : " "}] ${task.title}`;
+    result.push(line);
+  }
 
-    return result.join("\n");
+  return result.join("\n");
 }
 
 // ---------- Quick checks ----------

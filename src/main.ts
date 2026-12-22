@@ -7,7 +7,6 @@
 // - The only try/catch of the program is in `main()`.
 // - `catch (error: unknown)`. Check specific classes before general ones.
 
-
 import path from "node:path";
 import readline from "node:readline/promises";
 import { parseArgs } from "./args";
@@ -16,7 +15,6 @@ import { addTask, markDone, formatTasks } from "./tasks";
 import { loadTasks, saveTasks } from "./storage";
 
 const FILE: string = path.join(process.cwd(), "tasks.json");
-
 
 // ---------- 1. askTitle ----------
 // askTitle(): Promise<string>
@@ -29,21 +27,21 @@ const FILE: string = path.join(process.cwd(), "tasks.json");
 // how to create the interface and ask a question.
 
 async function askTitle(): Promise<string> {
-    const rl = readline.createInterface({
-        input: process.stdin,
-        output: process.stdout
-    });
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
 
-    try {
-        const answer = await rl.question("Title: ");
-        const title = answer.trim();
+  try {
+    const answer = await rl.question("Title: ");
+    const title = answer.trim();
 
-        if (title === "") throw new UsageError("title must not be blank");
+    if (title === "") throw new UsageError("title must not be blank");
 
-        return title;
-    } finally {
-        rl.close();
-    }
+    return title;
+  } finally {
+    rl.close();
+  }
 }
 
 // ---------- 2. main ----------
@@ -67,55 +65,55 @@ async function askTitle(): Promise<string> {
 // Set the exit code with process.exitCode, do not call process.exit().
 
 async function main(): Promise<void> {
-    try {
-        const command = parseArgs(process.argv.slice(2));
-        const tasks = await loadTasks(FILE);
+  try {
+    const command = parseArgs(process.argv.slice(2));
+    const tasks = await loadTasks(FILE);
 
-        switch (command.kind) {
-            case "list": {
-                console.log(formatTasks(tasks));
-                break;
-            }
-            case "add": {
-                const title = command.title ?? await askTitle();
-                const result = addTask(tasks, title);
+    switch (command.kind) {
+      case "list": {
+        console.log(formatTasks(tasks));
+        break;
+      }
+      case "add": {
+        const title = command.title ?? (await askTitle());
+        const result = addTask(tasks, title);
 
-                await saveTasks(FILE, result.tasks);
+        await saveTasks(FILE, result.tasks);
 
-                console.log(`added: ${result.task.id}. ${result.task.title}`);
-                break;
-            }
-            case "done": {
-                const result = markDone(tasks, command.id);
+        console.log(`added: ${result.task.id}. ${result.task.title}`);
+        break;
+      }
+      case "done": {
+        const result = markDone(tasks, command.id);
 
-                await saveTasks(FILE, result.tasks);
+        await saveTasks(FILE, result.tasks);
 
-                console.log(`done: ${result.task.id}. ${result.task.title}`);
-                break;
-            }
-            default: {
-                const exhaustiveCheck: never = command;
-                throw new Error(`unhandled command: ${exhaustiveCheck}`);
-            }
-        }
-    } catch (error: unknown) {
-        if (error instanceof UsageError) {
-            console.error(error.message);
-            process.exitCode = 2;
-        } else if (error instanceof TaskNotFoundError) {
-            console.error(error.message);
-            process.exitCode = 1;
-        } else if (error instanceof TaskFileError) {
-            console.error(error.message);
-            process.exitCode = 1;
-        } else if (error instanceof Error) {
-            console.error(`unexpected: ${error.message}`);
-            process.exitCode = 1;
-        } else {
-            console.error("unknown error");
-            process.exitCode = 1;
-        }
+        console.log(`done: ${result.task.id}. ${result.task.title}`);
+        break;
+      }
+      default: {
+        const exhaustiveCheck: never = command;
+        throw new Error(`unhandled command: ${exhaustiveCheck}`);
+      }
     }
+  } catch (error: unknown) {
+    if (error instanceof UsageError) {
+      console.error(error.message);
+      process.exitCode = 2;
+    } else if (error instanceof TaskNotFoundError) {
+      console.error(error.message);
+      process.exitCode = 1;
+    } else if (error instanceof TaskFileError) {
+      console.error(error.message);
+      process.exitCode = 1;
+    } else if (error instanceof Error) {
+      console.error(`unexpected: ${error.message}`);
+      process.exitCode = 1;
+    } else {
+      console.error("unknown error");
+      process.exitCode = 1;
+    }
+  }
 }
 
 main();

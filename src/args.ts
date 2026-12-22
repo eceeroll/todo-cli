@@ -16,13 +16,11 @@ import { UsageError } from "./errors";
 //   { kind: "done"; id: number }
 
 export type Command =
-    | { kind: "add", title: string | undefined }
-    | { kind: "list" }
-    | { kind: "done", id: number }
-
+  | { kind: "add"; title: string | undefined }
+  | { kind: "list" }
+  | { kind: "done"; id: number };
 
 export const USAGE = "usage: npm start -- <add [title] | list | done <id>>";
-
 
 // ---------- parseArgs ----------
 // parseArgs(args: string[]): Command
@@ -49,45 +47,47 @@ export const USAGE = "usage: npm start -- <add [title] | list | done <id>>";
 // two separate arguments.
 
 export function parseArgs(args: string[]): Command {
-    if (args.length === 0) throw new UsageError(USAGE);
+  if (args.length === 0) throw new UsageError(USAGE);
 
-    const [command, ...rest] = args;
+  const [command, ...rest] = args;
 
-    if (command === "list") {
-        if (rest.length > 0) throw new UsageError(`unexpected argument: ${rest[0]}`);
+  if (command === "list") {
+    if (rest.length > 0)
+      throw new UsageError(`unexpected argument: ${rest[0]}`);
 
-        return { kind: "list" };
-    } else if (command === "add") {
-        if (rest.length > 1)
-            throw new UsageError(`unexpected argument: ${rest[1]}`);
+    return { kind: "list" };
+  } else if (command === "add") {
+    if (rest.length > 1)
+      throw new UsageError(`unexpected argument: ${rest[1]}`);
 
-        const value = rest[0];
+    const value = rest[0];
 
-        if (value !== undefined && value.trim() === "")
-            throw new UsageError(`title must not be blank`);
+    if (value !== undefined && value.trim() === "")
+      throw new UsageError(`title must not be blank`);
 
-        return {
-            kind: "add",
-            title: value === undefined ? undefined : value.trim()
-        };
-    } else if (command === "done") {
-        if (rest.length === 0) throw new UsageError(USAGE);
+    return {
+      kind: "add",
+      title: value === undefined ? undefined : value.trim(),
+    };
+  } else if (command === "done") {
+    if (rest.length === 0) throw new UsageError(USAGE);
 
-        if (rest.length > 1) throw new UsageError(`unexpected argument: ${rest[1]}`);
+    if (rest.length > 1)
+      throw new UsageError(`unexpected argument: ${rest[1]}`);
 
-        const value = rest[0];
-        const id = Number(value);
+    const value = rest[0];
+    const id = Number(value);
 
-        if (!Number.isInteger(id) || id <= 0)
-            throw new UsageError(`invalid id: ${value}`);
+    if (!Number.isInteger(id) || id <= 0)
+      throw new UsageError(`invalid id: ${value}`);
 
-        return {
-            kind: "done",
-            id
-        };
-    } else {
-        throw new UsageError(`unknown command: ${command}`)
-    }
+    return {
+      kind: "done",
+      id,
+    };
+  } else {
+    throw new UsageError(`unknown command: ${command}`);
+  }
 }
 
 // ---------- Quick checks ----------

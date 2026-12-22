@@ -14,24 +14,23 @@
 //   The tasks file cannot be used (invalid JSON or an unexpected shape).
 //
 
-
 export class UsageError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = "UsageError";
-    }
+  constructor(message: string) {
+    super(message);
+    this.name = "UsageError";
+  }
 }
 
 export class TaskNotFoundError extends Error {
-    constructor(public id: number) {
-        super(`task ${id} not found`);
-        this.name = "TaskNotFoundError";
-    }
+  constructor(public id: number) {
+    super(`task ${id} not found`);
+    this.name = "TaskNotFoundError";
+  }
 }
 
 export class TaskFileError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = "TaskFileError";
-    }
+  constructor(message: string) {
+    super(message);
+    this.name = "TaskFileError";
+  }
 }
